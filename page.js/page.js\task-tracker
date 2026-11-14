@@ -1,0 +1,134 @@
+'use client';
+
+import { useState } from 'react';
+
+export default function TaskTracker() {
+  // Component states
+  const [tasks, setTasks] = useState([]);
+  const [taskTitle, setTaskTitle] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+
+  
+  const handleAddTask = (e) => {
+    e.preventDefault();
+
+    if (taskTitle.trim() === '') {
+      setErrorMessage('Task title cannot be empty!');
+      return;
+    }
+
+    const newTask = {
+      id: Date.now(),
+      title: taskTitle.trim(),
+      completed: false,
+    };
+
+    setTasks((prevTasks) => [...prevTasks, newTask]);
+    setTaskTitle('');
+    setErrorMessage('');
+  };
+
+  const toggleTask = (id) => {
+    setTasks((prevTasks) =>
+      prevTasks.map((task) =>
+        task.id === id
+          ? { ...task, completed: !task.completed }
+          : task
+      )
+    );
+  };
+
+  
+  const deleteTask = (id) => {
+    setTasks((prevTasks) =>
+      prevTasks.filter((task) => task.id !== id)
+    );
+  };
+
+  return (
+    <div
+      style={{
+        maxWidth: '500px',
+        margin: '40px auto',
+        padding: '20px',
+        fontFamily: 'Arial, sans-serif',
+      }}
+    >
+      <h2>Prefinal Lab: Simple Task Tracker</h2>
+
+      <form
+        onSubmit={handleAddTask}
+        style={{ marginBottom: '20px' }}
+      >
+        <input
+          type="text"
+          placeholder="Enter a task..."
+          value={taskTitle}
+          onChange={(e) => setTaskTitle(e.target.value)}
+          style={{
+            padding: '10px',
+            width: '70%',
+            marginRight: '8px',
+          }}
+        />
+
+        <button
+          type="submit"
+          style={{ padding: '10px 16px' }}
+        >
+          Add Task
+        </button>
+      </form>
+
+      {/* Error Message */}
+      {errorMessage && (
+        <p style={{ color: 'red' }}>
+          {errorMessage}
+        </p>
+      )}
+
+      <h3>My Tasks</h3>
+
+      {/* Conditional Rendering */}
+      {tasks.length === 0 ? (
+        <p style={{ color: '#666' }}>
+          No tasks added yet. Start by creating one above!
+        </p>
+      ) : (
+        <ul style={{ listStyleType: 'none', padding: 0 }}>
+          {tasks.map((task) => (
+            <li
+              key={task.id}
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: '10px',
+                borderBottom: '1px solid #ccc',
+              }}
+            >
+              <span
+                onClick={() => toggleTask(task.id)}
+                style={{
+                  textDecoration: task.completed
+                    ? 'line-through'
+                    : 'none',
+                  cursor: 'pointer',
+                }}
+              >
+                {task.title}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => deleteTask(task.id)}
+              >
+                Delete
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
